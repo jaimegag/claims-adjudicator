@@ -90,9 +90,8 @@ policy started 2026-11-20, two big recent claims), `AUTO-3003` (lapsed).
 **1. Small, complete claim: settled automatically**
 
 ```bash
-curl -s localhost:8080/claims -H 'Content-Type: application/json' -d '{"report":
- "Jane Smith, policy AUTO-1001. On 2026-11-28 I was rear-ended at a red light at Main St & 5th Ave,
-  Springfield, in my 2021 Honda Civic. Rear bumper and trunk damaged, no injuries, police report PR-778."}' | jq
+curl -s localhost:8080/claims -H 'Content-Type: application/json' \
+  -d '{"report":"Jane Smith, policy AUTO-1001. On 2026-11-28 I was rear-ended at a red light at Main St & 5th Ave, Springfield, in my 2021 Honda Civic. Rear bumper and trunk damaged, no injuries, police report PR-778."}' | jq
 ```
 
 **2. Incomplete claim: the missing-info loop**
@@ -109,9 +108,8 @@ curl -s localhost:8080/claims/<claimId>/clarification -H 'Content-Type: applicat
 **3. Suspicious, large claim: human review**
 
 ```bash
-curl -s localhost:8080/claims -H 'Content-Type: application/json' -d '{"report":
- "Bob Jones, policy AUTO-2002. On 2026-11-25 my 2024 BMW X5 was badly damaged in a collision on
-  Highway 1 near Ocean Ave. Front end destroyed, airbags deployed. No police report."}' | jq
+curl -s localhost:8080/claims -H 'Content-Type: application/json' \
+  -d '{"report":"Bob Jones, policy AUTO-2002. On 2026-11-25 my 2024 BMW X5 was badly damaged in a collision on Highway 1 near Ocean Ave. Front end destroyed, airbags deployed. No police report."}' | jq
 # → "status": "WAITING_FOR_ADJUSTER", "question": {"reviewReasons": [...]}
 
 curl -s localhost:8080/claims/<claimId>/review -H 'Content-Type: application/json' \

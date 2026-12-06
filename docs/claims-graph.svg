@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="924" height="374" viewBox="0 0 924 374">
+  <rect width="924" height="374" fill="#FFFFFF"/>
+  <text x="0" y="14" font-family="Roboto Mono, Menlo, monospace" font-size="12" font-weight="bold" fill="#141717" text-anchor="start">claimsAdjudicator</text>
+  <text x="132" y="14" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">GraphAgent, no model of its own</text>
+  <text x="312" y="14" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#5CA830" text-anchor="start">IntakeRequest → Settlement</text>
+  <rect x="0" y="80" width="56" height="28" rx="14" fill="#1B1F23" stroke="none" stroke-width="0"/>
+  <text x="28" y="98.5" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">START</text>
+  <rect x="76" y="69" width="190" height="50" rx="8" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="171.0" y="86" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">intake</text>
+  <text x="171.0" y="99.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#FFFFFF" text-anchor="middle">IntakeRequest → IntakeResult</text>
+  <text x="171.0" y="112" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#E3F2D6" text-anchor="middle">subagent, model call</text>
+  <rect x="76" y="179" width="190" height="50" rx="8" fill="#FFFFFF" stroke="#5CA830" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="171.0" y="196" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#141717" text-anchor="middle">askClaimant</text>
+  <text x="171.0" y="209.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#5CA830" text-anchor="middle">IntakeResult → IntakeRequest</text>
+  <text x="171.0" y="222" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#6A737D" text-anchor="middle">claimant, interrupt</text>
+  <rect x="330" y="34" width="280" height="276" rx="10" fill="#F6F8F8" stroke="#D5DDDD" stroke-width="1.2"/>
+  <text x="342" y="49" font-family="Roboto Mono, Menlo, monospace" font-size="12" font-weight="bold" fill="#141717" text-anchor="start">assess</text>
+  <text x="392" y="49" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">parallel</text>
+  <text x="442" y="49" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#5CA830" text-anchor="start">Claim → ClaimAssessment</text>
+  <rect x="342" y="58" width="256" height="50" rx="8" fill="#EBF0F0" stroke="#C9D3D3" stroke-width="1.5"/>
+  <text x="470.0" y="75" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#141717" text-anchor="middle">claim</text>
+  <text x="470.0" y="88.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#5CA830" text-anchor="middle">Claim → Claim</text>
+  <text x="470.0" y="101" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#6A737D" text-anchor="middle">pass-through, plain Java</text>
+  <rect x="342" y="116" width="256" height="50" rx="8" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="470.0" y="133" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">coverage</text>
+  <text x="470.0" y="146.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Claim → CoverageAssessment</text>
+  <text x="470.0" y="159" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#E3F2D6" text-anchor="middle">subagent + lookupPolicy tool</text>
+  <rect x="342" y="174" width="256" height="50" rx="8" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="470.0" y="191" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">fraud</text>
+  <text x="470.0" y="204.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Claim → FraudAssessment</text>
+  <text x="470.0" y="217" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#E3F2D6" text-anchor="middle">subagent + priorClaims tool</text>
+  <rect x="342" y="232" width="256" height="50" rx="8" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="470.0" y="249" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">damage</text>
+  <text x="470.0" y="262.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Claim → DamageEstimate</text>
+  <text x="470.0" y="275" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#E3F2D6" text-anchor="middle">ChatClientAgent in a subgraph</text>
+  <text x="470.0" y="300" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#6A737D" text-anchor="middle">SelectionPolicy.all() + combiner</text>
+  <rect x="650" y="69" width="210" height="50" rx="8" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="755.0" y="86" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">adjudicate</text>
+  <text x="755.0" y="99.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#FFFFFF" text-anchor="middle">ClaimAssessment → Adjudication</text>
+  <text x="755.0" y="112" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#E3F2D6" text-anchor="middle">subagent, model call</text>
+  <rect x="650" y="179" width="210" height="50" rx="8" fill="#FFFFFF" stroke="#5CA830" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="755.0" y="196" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#141717" text-anchor="middle">humanReview</text>
+  <text x="755.0" y="209.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#5CA830" text-anchor="middle">Adjudication → FinalDecision</text>
+  <text x="755.0" y="222" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#6A737D" text-anchor="middle">adjuster, interrupt</text>
+  <rect x="650" y="259" width="210" height="50" rx="8" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="755.0" y="276" font-family="Roboto Mono, Menlo, monospace" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">settle</text>
+  <text x="755.0" y="289.5" font-family="Roboto Mono, Menlo, monospace" font-size="10.5" font-weight="normal" fill="#FFFFFF" text-anchor="middle">FinalDecision → Settlement</text>
+  <text x="755.0" y="302" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#E3F2D6" text-anchor="middle">letter-writer subagent</text>
+  <rect x="727.0" y="339" width="56" height="28" rx="14" fill="#1B1F23" stroke="none" stroke-width="0"/>
+  <text x="755.0" y="357.5" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">END</text>
+  <polyline points="56,94 68,94" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="76,94 66,99 66,89" fill="#4A5258"/>
+  <polyline points="130,119 130,171" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="130,179 125,169 135,169" fill="#4A5258"/>
+  <text x="138" y="152" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">incomplete</text>
+  <polyline points="212,179 212,127" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="212,119 207,129 217,129" fill="#4A5258"/>
+  <text x="220" y="152" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">answer</text>
+  <polyline points="266,94 322,94" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="330,94 320,99 320,89" fill="#4A5258"/>
+  <text x="298" y="87" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="middle">complete</text>
+  <polyline points="610,94 642,94" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="650,94 640,99 640,89" fill="#4A5258"/>
+  <polyline points="755.0,119 755.0,171" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="755.0,179 750.0,169 760.0,169" fill="#4A5258"/>
+  <text x="763.0" y="152" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">needs review</text>
+  <polyline points="755.0,229 755.0,251" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="755.0,259 750.0,249 760.0,249" fill="#4A5258"/>
+  <polyline points="860,94 884,94 884,284 868,284" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="860,284 870,289 870,279" fill="#4A5258"/>
+  <text x="890" y="194" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">auto</text>
+  <polyline points="755.0,309 755.0,331" fill="none" stroke="#4A5258" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="755.0,339 750.0,329 760.0,329" fill="#4A5258"/>
+  <rect x="0" y="270" width="18" height="12" rx="3" fill="#5CA830" stroke="none" stroke-width="0"/>
+  <text x="26" y="280" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">calls a model</text>
+  <rect x="0" y="292" width="18" height="12" rx="3" fill="#EBF0F0" stroke="#C9D3D3" stroke-width="1.5"/>
+  <text x="26" y="302" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">plain Java, no model</text>
+  <rect x="0" y="314" width="18" height="12" rx="3" fill="#FFFFFF" stroke="#5CA830" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="26" y="324" font-family="Proxima Nova, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#6A737D" text-anchor="start">human interrupt, resumed with a typed answer</text>
+</svg>

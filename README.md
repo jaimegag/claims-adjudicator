@@ -10,25 +10,7 @@ A multi-agent **auto insurance claims adjudicator** built with
 
 ## The graph
 
-```mermaid
-flowchart TD
-    start([start]) -->|IntakeRequest| intake[intake<br/><i>subagent</i>]
-    intake -->|"incomplete: IntakeResult"| ask[/askClaimant ⏸<br/><i>interrupt</i>/]
-    ask -->|"IntakeRequest + answer"| intake
-    intake -->|"complete: IntakeResult → Claim"| assess
-    subgraph assess [assess — parallel, SelectionPolicy.all]
-        direction LR
-        claim[claim<br/>pass-through]
-        coverage[coverage<br/>tool: lookupPolicy]
-        fraud[fraud<br/>tool: priorClaims]
-        damage[damage<br/>ChatClientAgent]
-    end
-    assess -->|ClaimAssessment| adjudicate[adjudicate<br/><i>subagent</i>]
-    adjudicate -->|"needs review: Adjudication"| review[/humanReview ⏸<br/><i>interrupt</i>/]
-    adjudicate -->|"auto: Adjudication → FinalDecision"| settle
-    review -->|FinalDecision| settle[settle<br/>letter writer]
-    settle -->|Settlement| e([end])
-```
+![The claims graph](docs/claims-graph.svg)
 
 Human review is needed when the recommendation is a denial, the payout is above the
 $5,000 authority limit, or the fraud score is ≥ 70 (`ReviewPolicy`, plain Java).

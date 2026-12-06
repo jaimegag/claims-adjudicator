@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: claims-adjudicator
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:}
+      chat:
+        options:
+          model: claude-sonnet-5-5
+          max-tokens: 2048
+
+claims:
+  # Where paused claims are checkpointed (survives restarts)
+  checkpoint-dir: ${java.io.tmpdir}/claims-adjudicator/checkpoints
+
+logging:
+  level:
+    com.example.claims: INFO

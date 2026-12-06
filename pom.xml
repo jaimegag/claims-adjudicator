@@ -1,0 +1,86 @@
+    <?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Same Spring Boot / Spring AI versions the spring-ai-agent 0.8.0 build uses -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/>
+	</parent>
+
+	<groupId>com.example</groupId>
+	<artifactId>claims-adjudicator</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>claims-adjudicator</name>
+	<description>Learning project: a multi-agent auto insurance claims adjudicator built with Spring AI Agent</description>
+
+	<properties>
+		<java.version>25</java.version>
+		<spring-ai.version>2.1.0</spring-ai.version>
+		<spring-ai-agent.version>0.8.0</spring-ai-agent.version>
+	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.ai</groupId>
+				<artifactId>spring-ai-bom</artifactId>
+				<version>${spring-ai.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<!-- The ChatModel every agent talks to: Anthropic Claude -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-model-anthropic</artifactId>
+		</dependency>
+
+		<!-- Spring AI Agent: agents, graphs, parallel nodes, interrupts -->
+		<dependency>
+			<groupId>org.springframework.experimental.ai</groupId>
+			<artifactId>spring-ai-agent</artifactId>
+			<version>${spring-ai-agent.version}</version>
+		</dependency>
+		<!-- CheckpointFeature: needed to pause (interrupt) and resume a run -->
+		<dependency>
+			<groupId>org.springframework.experimental.ai</groupId>
+			<artifactId>spring-ai-agent-checkpoint</artifactId>
+			<version>${spring-ai-agent.version}</version>
+		</dependency>
+
+		<!-- Tests: ScriptedChatModel lets the whole graph run offline, no API key -->
+		<dependency>
+			<groupId>org.springframework.experimental.ai</groupId>
+			<artifactId>spring-ai-agent-test</artifactId>
+			<version>${spring-ai-agent.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+</project>

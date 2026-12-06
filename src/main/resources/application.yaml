@@ -8,9 +8,10 @@ spring:
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:}
       chat:
-        options:
-          model: claude-sonnet-5-5
-          max-tokens: 2048
+        # Spring AI 2.1: spring.ai.anthropic.chat.options.* is deprecated, set these directly
+        model: claude-sonnet-5-5
+        # Thinking is on by default on current models and counts against max-tokens
+        max-tokens: 16000
 
 claims:
   # Where paused claims are checkpointed (survives restarts)

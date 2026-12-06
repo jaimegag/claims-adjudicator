@@ -8,32 +8,74 @@ A multi-agent **auto insurance claims adjudicator** built with
 > realistic claims system. The domain is kept simple; the code comments explain the
 > framework concepts at the place they are used.
 
-## The graph
+## What a graph is, and why this project is one
+
+In Spring AI Agent, a **graph** (`Graph<I, O>`) is a typed flowchart that a program walks
+step by step:
+
+- **Nodes** (`Node<I, O>`) are the steps. A node takes one typed input and returns one
+  typed output. It can be plain Java, a model call, another agent, a nested graph, a
+  group of nodes run at the same time, or a pause for a human.
+- **Edges** connect a node's output to the next node's input. An edge can be
+  unconditional, conditional (taken only if a predicate on the output matches), or
+  transforming (converting the output to the next node's input type). Edges are tested in
+  the order they were added, and they may loop back.
+- A **single cursor** walks the graph from `start` to `end`, one node at a time. The value
+  on the cursor is the only state: there is no shared state map.
+- Because nodes and edges are typed, the compiler rejects an edge between incompatible
+  steps.
+
+The framework uses graphs in two ways (see [Key ideas](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#key-ideas)):
+
+1. **Multi-agent orchestration**: a `GraphAgent` has no model of its own. Its nodes run
+   other agents, each with its own model, instructions and tools, and the graph decides
+   which one runs next. This project's orchestrator is one.
+2. **An agent as a graph**: a `ModelGraphAgent` is an agent whose own loop is a graph of
+   model calls, tool calls and other steps. The coverage, fraud and adjudicator agents
+   here are `ModelGraphAgent`s running the built-in `ToolCallLoop` graph, which is why the
+   logs show paths like `assess[fraud]/fraud/nodeExecuteTool`: graphs inside graphs.
+
+**Why a graph for claims adjudication.** The process has a fixed shape with judgement
+calls inside it. The graph keeps the shape in code (intake before assessment, review
+above a limit, settlement last) and leaves the judgement to the agents. The business
+rules that route a claim are edge conditions in plain Java, so routing is predictable
+and testable. And the framework builds its other features on the graph structure:
+checkpoints are saved after each node, a paused run resumes at the node that paused it,
+and the parallel assessments are one composite node.
+
+**How.** `ClaimsWorkflow#graph` builds a `Graph<IntakeRequest, Settlement>`, and
+`ClaimsWorkflow#agent` wraps it in a `GraphAgent` with checkpointing and a listener:
 
 ![The claims graph](docs/claims-graph.svg)
 
-Human review is needed when the recommendation is a denial, the payout is above the
-$5,000 authority limit, or the fraud score is ≥ 70 (`ReviewPolicy`, plain Java).
+A claim goes to human review when the recommendation is a denial, the payout is above
+the $5,000 authority limit, or the fraud score is 70 or more (`ReviewPolicy`, plain Java).
 
-## Concept map: where each idea lives
+## Concept map
 
-| Spring AI Agent concept | Where |
-|---|---|
-| `Agent<I, O>`: typed input/output, `result(..)` | every agent in `agents/ClaimAgents.java` |
-| **`GraphAgent`**: orchestrator with no model, the graph picks the next agent | `workflow/ClaimsWorkflow.java#agent` |
-| `ModelGraphAgent` + custom node with `actionWithModel` / `callStructured` | `ClaimAgents#intake` |
-| `ModelGraphAgent` + built-in `ToolCallLoop` with typed input/output, `@Tool`s | `ClaimAgents#coverage`, `#fraud`, `#adjudicator` |
-| `ChatClientAgent`: a plain `ChatClient` as an agent, structured output | `ClaimAgents#damage`, `#letterWriter` |
-| `AgentNodes.subAgent` / `agent.nestedResult(..)` | `ClaimsWorkflow#graph`, `workflow/Steps#enrich` |
-| `AgentNodes.subgraph` + `Graph.sequence().transform(..).then(..)` | the `damage` branch |
-| `edge`, `conditionalEdge`, edge with condition **and** transformer | `ClaimsWorkflow#graph` (bottom) |
-| **Cycles** in a graph (the missing-info loop) | `.edge(askClaimant, intake)` |
-| **`AgentNodes.parallel`** + `SelectionPolicy.all()` + combiner | the `assess` node |
-| **Human in the loop**: `InteractionRequiredException`, `consumeResumeValue`, `resumeResult` | `Steps#askHuman`, `web/ClaimsController` |
-| `CheckpointFeature` + `FileCheckpointStore` (resume after restart) | `ClaimsConfiguration`, 2nd test |
-| `RunIdentification` (session id + run id) | `ClaimsController#runId` |
-| Listeners (`NodeListener`) and event paths like `assess[fraud]/fraud/nodeExecuteTool` | `ClaimsWorkflow#agent`, 1st test |
-| Offline testing with `ScriptedChatModel` | `ClaimsWorkflowTests` (the graph), `ClaimsControllerTests` (the REST contract, with MockMvc) |
+Where each Spring AI Agent concept is used in this project, and where to read about it.
+"Design doc" links point to sections of the framework's [DESIGN.md](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md); "tests" are its
+integration tests, the best runnable examples.
+
+| Concept | In this project | Framework docs |
+|---|---|---|
+| `Agent<I, O>`: typed input and output, `result(..)` | [`ClaimAgents`](src/main/java/com/example/claims/agents/ClaimAgents.java) | [Agents](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#agents), [`HelloAgentsTests`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration/HelloAgentsTests.java) |
+| `Graph<I, O>`, `Node<I, O>`, `Graph.builder()` | [`ClaimsWorkflow#graph`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [Graphs](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#graphs) |
+| Edges: `edge`, `conditionalEdge`, condition plus transformer | [`ClaimsWorkflow#graph`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) (bottom) | [Graphs](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#graphs) |
+| Cycles: the missing-info loop | `.edge(askClaimant, intake)` in [`ClaimsWorkflow`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [Graphs](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#graphs) |
+| `GraphAgent`: orchestrator with no model | [`ClaimsWorkflow#agent`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [Key ideas](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#key-ideas), [`MultiAgentCompositionTests`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration/MultiAgentCompositionTests.java) |
+| `ModelGraphAgent` with a custom node: `actionWithModel`, `callStructured` | [`ClaimAgents#intake`](src/main/java/com/example/claims/agents/ClaimAgents.java) | [Graphs](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#graphs), [`StructuredOutputTests`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration/StructuredOutputTests.java) |
+| `ModelGraphAgent` with the built-in `ToolCallLoop` and `@Tool` methods | [`ClaimAgents#coverage`, `#fraud`, `#adjudicator`](src/main/java/com/example/claims/agents/ClaimAgents.java), [`PolicyTools`](src/main/java/com/example/claims/agents/PolicyTools.java) | [Graphs](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#graphs), [Spring AI tools](https://docs.spring.io/spring-ai/reference/api/tools.html) |
+| `ChatClientAgent`: a `ChatClient` as an agent, with structured output | [`ClaimAgents#damage`, `#letterWriter`](src/main/java/com/example/claims/agents/ClaimAgents.java) | [Integration with `ChatClient`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#integration-with-chatclient), [Spring AI `ChatClient`](https://docs.spring.io/spring-ai/reference/api/chatclient.html) |
+| Subagents: `AgentNodes.subAgent`, `agent.nestedResult(..)` | [`ClaimsWorkflow#graph`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java), [`Steps#enrich`](src/main/java/com/example/claims/workflow/Steps.java) | [Subagents](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#subagents) |
+| Conversation propagation: `ISOLATED`, `DELEGATED`, `FORKED` | `ClaimsWorkflow.SUBAGENTS` in [`ClaimsWorkflow`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [`ExecutionContext` propagation](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#executioncontext-propagation) |
+| Subgraphs and sequences: `AgentNodes.subgraph`, `Graph.sequence().transform(..).then(..)` | the `damage` branch in [`ClaimsWorkflow`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [Graphs](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#graphs) |
+| Parallel execution: `AgentNodes.parallel`, `SelectionPolicy.all()`, combiner | the `assess` node in [`ClaimsWorkflow`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [Parallel execution](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#parallel-execution), [`ParallelTests`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration/ParallelTests.java) |
+| Human in the loop: `InteractionRequiredException`, `consumeResumeValue`, `resumeResult` | [`Steps#askHuman`](src/main/java/com/example/claims/workflow/Steps.java), [`ClaimsController`](src/main/java/com/example/claims/web/ClaimsController.java) | [Durability and human in the loop](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#durability-and-human-in-the-loop), [`HumanInTheLoopTests`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration/HumanInTheLoopTests.java) |
+| Checkpoints: `CheckpointFeature`, `FileCheckpointStore` | [`ClaimsConfiguration`](src/main/java/com/example/claims/ClaimsConfiguration.java), [`ClaimsWorkflowTests`](src/test/java/com/example/claims/ClaimsWorkflowTests.java) | [Durability and human in the loop](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#durability-and-human-in-the-loop) |
+| Run identity: `RunIdentification` (session id and run id) | `ClaimsController#runId` in [`ClaimsController`](src/main/java/com/example/claims/web/ClaimsController.java) | [`RunIdentityTests`](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration/RunIdentityTests.java) |
+| Features and listeners: `NodeListener`, event paths | [`ClaimsWorkflow#agent`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) | [Features](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#features), [Listeners](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md#listeners) |
+| Offline testing: `ScriptedChatModel` | [`ClaimsWorkflowTests`](src/test/java/com/example/claims/ClaimsWorkflowTests.java), [`ClaimsControllerTests`](src/test/java/com/example/claims/web/ClaimsControllerTests.java) | [Integration tests](https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/integration-tests/src/test/java/org/springframework/ai/agent/integration) |
 
 Things worth noticing:
 
@@ -65,7 +107,7 @@ key in the `ANTHROPIC_API_KEY` environment variable. The tests need no key.
 
 ```bash
 mvn test                # the whole graph, offline (ScriptedChatModel)
-mvn spring-boot:run     # the live app; the model is set by spring.ai.anthropic.chat.options.model
+mvn spring-boot:run     # the live app; the model is set by spring.ai.anthropic.chat.model
 ```
 
 Keep the key out of the project folder. For example, store it in the macOS Keychain and

@@ -129,13 +129,16 @@ export ANTHROPIC_API_KEY=$(security find-generic-password -s anthropic-api-key -
 
 ### Choosing the model
 
+This version of the app tests Spring AI Agent with **Anthropic's Claude models**, through
+Spring AI's Anthropic starter (`spring-ai-starter-model-anthropic`). The model setting
+below only accepts Claude models.
+
 The agents use **Claude Sonnet 5.5** (`claude-sonnet-5-5`). Anthropic's recommended default
 is Claude Opus 5.5, but Sonnet 5.5 is a deliberate cost and speed trade-off here: six
 agents do fairly simple work (extraction, short structured judgements, a letter), and one
-claim makes about eight model calls. At $2 / $10 per million input / output tokens,
-Sonnet 5.5 costs half as much as Opus 5.5 ($4 / $20), and it's faster.
+claim makes about eight model calls.
 
-To use another model, change `spring.ai.anthropic.chat.model` in
+To use another Claude model, change `spring.ai.anthropic.chat.model` in
 `src/main/resources/application.yaml`, or override it for one run:
 
 ```bash
@@ -147,6 +150,10 @@ mvn spring-boot:run -Dspring-boot.run.arguments=--spring.ai.anthropic.chat.model
 All six agents share the one `ChatModel` the starter creates, so they all switch together.
 Thinking is on by default on every current Claude model, so keep the subagents
 `ISOLATED` whichever model you pick (see observation 1 below).
+
+Another provider (OpenAI, Ollama, ...) would mean replacing the Anthropic starter and its
+`spring.ai.anthropic.*` properties with that provider's. The agent code only depends on
+Spring AI's `ChatModel`, but this project has not been tried with any other provider.
 
 ### Walkthrough with curl
 

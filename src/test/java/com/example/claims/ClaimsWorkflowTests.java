@@ -28,6 +28,9 @@ import org.springframework.ai.agent.graph.NodeListener;
 import org.springframework.ai.agent.test.ScriptedChatModel;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.MessageType;
+import org.springframework.ai.chat.prompt.Prompt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -74,6 +77,29 @@ class ClaimsWorkflowTests {
 		assertThat(settlement.letter()).isEqualTo("Dear Jane, we will pay $1,300.");
 		// The top-level nodes of the orchestrator, in order: no human was asked
 		assertThat(nodes).containsExactly("intake", "assess", "adjudicate", "settle");
+	}
+
+	/**
+	 * Subagents are ISOLATED: the first model call of each agent holds its own
+	 * instructions and its typed input only, never the messages of another agent (with
+	 * DELEGATED, the intake answer leaked into the coverage prompt, and Anthropic
+	 * rejected its thinking block, bound to the intake agent's system prompt and tools).
+	 */
+	@Test
+	void eachAgentOnlySeesItsOwnInput() {
+		ScriptedChatModel model = new ScriptedChatModel().replyWhen(INTAKE, COMPLETE_CLAIM);
+		coveredAndLowRisk(model);
+		model.replyWhen(ADJUDICATOR, """
+				{"outcome":"APPROVE","payout":1300,"rationale":"ok"}""").replyWhen(LETTER, "Dear Jane");
+		ClaimsWorkflow.agent(new ClaimAgents(model), new InMemoryCheckpointStore())
+			.result(IntakeRequest.of("I was rear-ended..."));
+
+		for (String agent : List.of(INTAKE, COVERAGE, FRAUD, DAMAGE, ADJUDICATOR, LETTER)) {
+			Prompt first = model.getPrompts().stream().filter(p -> p.getContents().contains(agent)).findFirst().orElseThrow();
+			assertThat(first.getInstructions()).as(agent)
+				.extracting(Message::getMessageType)
+				.containsExactly(MessageType.SYSTEM, MessageType.USER);
+		}
 	}
 
 	@Test

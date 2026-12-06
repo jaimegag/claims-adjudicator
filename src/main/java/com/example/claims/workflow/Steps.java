@@ -4,6 +4,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import org.springframework.ai.agent.Agent;
+import org.springframework.ai.agent.ExecutionContextPropagation;
 import org.springframework.ai.agent.InteractionRequiredException;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
 import org.springframework.ai.graph.Node;
@@ -24,17 +25,17 @@ final class Steps {
 	 * input with the subagent's answer, instead of being the answer alone.
 	 * <p>
 	 * It is what {@code AgentNodes.subAgent} does internally:
-	 * {@code agent.nestedResult(input, ctx, name)} runs the agent as a subagent, on a
-	 * context nested in the node's one (path {@code name/}), so the orchestrator's
-	 * listeners and checkpoints see inside it.
+	 * {@code agent.nestedResult(input, ctx, name, propagation)} runs the agent as a
+	 * subagent, on a context nested in the node's one (path {@code name/}), so the
+	 * orchestrator's listeners and checkpoints see inside it.
 	 */
 	static <I, A, B, O> Node<I, O> enrich(String name, Class<I> inputType, Class<O> outputType, Agent<A, B> agent,
-			Function<I, A> toAgentInput, BiFunction<I, B, O> combine) {
+			ExecutionContextPropagation propagation, Function<I, A> toAgentInput, BiFunction<I, B, O> combine) {
 		return AgentNodes.builder(name)
 			.inputType(inputType)
 			.outputType(outputType)
 			.action((input, ctx) -> combine.apply(input,
-					agent.nestedResult(toAgentInput.apply(input), ctx, name).output()))
+					agent.nestedResult(toAgentInput.apply(input), ctx, name, propagation).output()))
 			.build();
 	}
 

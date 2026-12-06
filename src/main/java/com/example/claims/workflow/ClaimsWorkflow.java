@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.ai.agent.Agent;
+import org.springframework.ai.agent.ExecutionContextPropagation;
 import org.springframework.ai.agent.SelectionPolicy;
 import org.springframework.ai.agent.checkpoint.CheckpointFeature;
 import org.springframework.ai.agent.checkpoint.CheckpointStore;
@@ -65,11 +66,23 @@ public final class ClaimsWorkflow {
 	private ClaimsWorkflow() {
 	}
 
+	/**
+	 * How a subagent's conversation starts. ISOLATED: empty, the agent only knows its
+	 * typed input (everything it needs travels along the edges).
+	 * <p>
+	 * The default, DELEGATED, would copy the orchestrator's conversation into each
+	 * subagent, e.g. the intake agent's answer into the coverage agent's prompt. Besides
+	 * costing tokens, that breaks with Anthropic models using extended thinking: a
+	 * thinking block is bound to the system prompt and tools of the agent that produced
+	 * it, and the API rejects it in another agent's conversation.
+	 */
+	static final ExecutionContextPropagation SUBAGENTS = ExecutionContextPropagation.ISOLATED;
+
 	public static Graph<IntakeRequest, Settlement> graph(ClaimAgents agents) {
 
 		// ---- 1. Intake + missing-info loop -----------------------------------------
 		// subAgent: run another agent as a node. Node<I, O> takes the agent's types.
-		Node<IntakeRequest, IntakeResult> intake = AgentNodes.subAgent("intake", agents.intake());
+		Node<IntakeRequest, IntakeResult> intake = AgentNodes.subAgent("intake", agents.intake(), SUBAGENTS);
 
 		// Pauses the run with a MissingInfoQuestion; resumed with a ClaimantReply, it
 		// outputs a new IntakeRequest including the answer, which loops back to intake.
@@ -82,16 +95,16 @@ public final class ClaimsWorkflow {
 		// ---- 2. Parallel assessments -------------------------------------------------
 		// A graph has a single cursor: parallelism is a composite node whose branches all
 		// take the same input (a Claim) and run on their own (virtual) threads, with a
-		// FORKED copy of the conversation.
-		Node<Claim, CoverageAssessment> coverage = AgentNodes.subAgent("coverage", agents.coverage());
-		Node<Claim, FraudAssessment> fraud = AgentNodes.subAgent("fraud", agents.fraud());
+		// FORKED copy of the conversation (empty here: the subagents inside are ISOLATED).
+		Node<Claim, CoverageAssessment> coverage = AgentNodes.subAgent("coverage", agents.coverage(), SUBAGENTS);
+		Node<Claim, FraudAssessment> fraud = AgentNodes.subAgent("fraud", agents.fraud(), SUBAGENTS);
 		// The damage agent is a ChatClientAgent taking a String: a subgraph adapts it,
 		// converting the Claim to text before running the agent.
 		Node<Claim, DamageEstimate> damage = AgentNodes.subgraph("damage",
 				Graph.sequence()
 					.inputType(Claim.class)
 					.transform(Claim::toPrompt)
-					.then(AgentNodes.subAgent("appraiser", agents.damage()))
+					.then(AgentNodes.subAgent("appraiser", agents.damage(), SUBAGENTS))
 					.build());
 		// A pass-through branch, so the Claim itself reaches the combiner: the combiner
 		// only sees the branch outputs, not the parallel node's input.
@@ -109,13 +122,13 @@ public final class ClaimsWorkflow {
 
 		// ---- 3. Adjudication, human review, settlement --------------------------------
 		Node<ClaimAssessment, Adjudication> adjudicate = Steps.enrich("adjudicate", ClaimAssessment.class,
-				Adjudication.class, agents.adjudicator(), a -> a, Adjudication::new);
+				Adjudication.class, agents.adjudicator(), SUBAGENTS, a -> a, Adjudication::new);
 
 		Node<Adjudication, FinalDecision> humanReview = Steps.askHuman("humanReview", Adjudication.class,
 				AdjusterDecision.class, FinalDecision.class, ReviewPolicy::reviewRequest, FinalDecision::fromAdjuster);
 
 		Node<FinalDecision, Settlement> settle = Steps.enrich("settle", FinalDecision.class, Settlement.class,
-				agents.letterWriter(), FinalDecision::toLetterPrompt, Settlement::new);
+				agents.letterWriter(), SUBAGENTS, FinalDecision::toLetterPrompt, Settlement::new);
 
 		// ---- The graph -------------------------------------------------------------------
 		// Graph<IntakeRequest, Settlement>: the compiler checks every edge. For example

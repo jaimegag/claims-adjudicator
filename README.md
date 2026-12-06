@@ -49,9 +49,14 @@ Things worth noticing:
   Nothing before it runs again, because of the checkpoints.
 - **Routing is deterministic Java, the judgement is the LLM's.** Edge conditions must be
   pure, since a resumed run re-evaluates them.
-- **Conversation propagation.** Subagents default to `DELEGATED` (they share the
-  orchestrator's conversation, so later agents see earlier exchanges). Parallel branches
-  get a `FORKED` copy that is never merged back.
+- **Conversation propagation.** By default a subagent is `DELEGATED`: it starts from a
+  copy of the orchestrator's conversation, and its request and answer are added back.
+  Here every subagent is `ISOLATED` (`ClaimsWorkflow.SUBAGENTS`): it starts empty and only
+  knows its typed input. That fits a graph where values travel along edges, saves tokens,
+  and is required with Claude's extended thinking: a thinking block is bound to the system
+  prompt and tools of the agent that produced it, and the API rejects it inside another
+  agent's conversation (`Invalid signature in thinking block`). Parallel branches are
+  `FORKED` copies, never merged back.
 
 ## Running it
 

@@ -84,7 +84,10 @@ class ClaimsController {
 		}
 	}
 
-	/** E.g. resuming a claim that is not paused, or with the wrong kind of answer. */
+	/**
+	 * E.g. resuming a claim that is not paused, or with the wrong kind of answer. Both
+	 * arrive wrapped in a RunException: {@code @ExceptionHandler} also matches the cause.
+	 */
 	@ExceptionHandler({ IllegalStateException.class, ClassCastException.class })
 	ResponseEntity<String> conflict(RuntimeException ex) {
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());

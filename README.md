@@ -8,6 +8,12 @@ A multi-agent **auto insurance claims adjudicator** built with
 > realistic claims system. The domain is kept simple; the code comments explain the
 > framework concepts at the place they are used.
 
+> [!NOTE]
+> This is an enablement sample, not a claims product. All policies, people and claims
+> are fictitious, and nothing here is insurance, legal or financial advice. It is built
+> on Spring AI Agent 0.8.0, an incubating project whose API may change before it merges
+> into Spring AI.
+
 ## What a graph is, and why this project is one
 
 In Spring AI Agent, a **graph** (`Graph<I, O>`) is a typed flowchart that a program walks
@@ -296,3 +302,7 @@ Parts of Spring AI Agent this project doesn't touch, to explore once the basics 
 - Design doc: https://github.com/spring-projects-experimental/spring-ai-agent/blob/main/DESIGN.md
 - Integration tests (the best examples):
   https://github.com/spring-projects-experimental/spring-ai-agent/tree/main/integration-tests/src/test/java/org/springframework/ai/agent/integration
+
+## License
+
+Released under the [Apache License 2.0](LICENSE), the same license as Spring AI Agent.

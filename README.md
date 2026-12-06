@@ -43,8 +43,9 @@ and testable. And the framework builds its other features on the graph structure
 checkpoints are saved after each node, a paused run resumes at the node that paused it,
 and the parallel assessments are one composite node.
 
-**How.** `ClaimsWorkflow#graph` builds a `Graph<IntakeRequest, Settlement>`, and
-`ClaimsWorkflow#agent` wraps it in a `GraphAgent` with checkpointing and a listener:
+**How.** The `graph` method of [`ClaimsWorkflow`](src/main/java/com/example/claims/workflow/ClaimsWorkflow.java) builds a
+`Graph<IntakeRequest, Settlement>`, and its `agent` method wraps it in a `GraphAgent` with
+checkpointing and a listener:
 
 ![The claims graph](docs/claims-graph.svg)
 
@@ -119,6 +120,27 @@ export ANTHROPIC_API_KEY=$(security find-generic-password -s anthropic-api-key -
 ```
 
 (`.env` and `*.local.*` files are git-ignored as a safety net.)
+
+### Choosing the model
+
+The agents use **Claude Sonnet 5.5** (`claude-sonnet-5-5`). Anthropic's recommended default
+is Claude Opus 5.5, but Sonnet 5.5 is a deliberate cost and speed trade-off here: six
+agents do fairly simple work (extraction, short structured judgements, a letter), and one
+claim makes about eight model calls. At $2 / $10 per million input / output tokens,
+Sonnet 5.5 costs half as much as Opus 5.5 ($4 / $20), and it's faster.
+
+To use another model, change `spring.ai.anthropic.chat.model` in
+`src/main/resources/application.yaml`, or override it for one run:
+
+```bash
+SPRING_AI_ANTHROPIC_CHAT_MODEL=claude-opus-5-5 mvn spring-boot:run
+# or
+mvn spring-boot:run -Dspring-boot.run.arguments=--spring.ai.anthropic.chat.model=claude-opus-5-5
+```
+
+All six agents share the one `ChatModel` the starter creates, so they all switch together.
+Thinking is on by default on every current Claude model, so keep the subagents
+`ISOLATED` whichever model you pick (see observation 1 below).
 
 ### Walkthrough with curl
 
@@ -229,10 +251,10 @@ letter writer turned internal adjuster notes ("Referred to SIU") into a customer
 letter. And a claim paused, survived a restart, and resumed exactly where it left off,
 through two interrupts in one run.
 
-## Exercises
+## Exercises: fix what we observed
 
-Small changes that address what we observed. Try them yourself; the offline tests are a
-good safety net.
+Small changes to the claims flow, each addressing an observation above. Try them yourself;
+the offline tests are a good safety net.
 
 1. **Give the fraud agent the policy** (observation 2). Either add `new PolicyTools()` to its
    `.tools(..)` in `ClaimAgents#fraud`, or take it out of the parallel node and run it after
@@ -249,8 +271,14 @@ good safety net.
    outcome.
 5. **Separate "unknown" from "no"** (observation 3): tell the fraud agent that `null` means
    "not stated".
+6. **Share a conversation without the thinking blocks** (observation 1). Write a custom
+   `ExecutionContextPropagation` (`ExecutionContextPropagation.builder().messages(..)`)
+   that hands over the orchestrator's messages without Claude's thinking blocks, use it for
+   one subagent, and check the run no longer fails the way `DELEGATED` did.
 
-## Ideas to explore next
+## Next: framework features we haven't used yet
+
+Parts of Spring AI Agent this project doesn't touch, to explore once the basics are clear.
 
 1. Change `SelectionPolicy.all()` to `SelectionPolicy.atLeast(3, Duration.ofSeconds(20))`
    and make a branch slow or failing. What does the combiner receive?
@@ -261,8 +289,6 @@ good safety net.
 4. Expose the fraud agent as a tool of the adjudicator with `AgentTools`.
 5. Run the fraud agent as a separate service over A2A (`spring-ai-agent-a2a-*`).
 6. Rewrite `ClaimsWorkflow` with the Kotlin `graphAgent { }` DSL.
-7. Try a custom `ExecutionContextPropagation` that keeps `DELEGATED` but strips the
-   thinking blocks from the messages it hands over (observation 1).
 
 ## References
 

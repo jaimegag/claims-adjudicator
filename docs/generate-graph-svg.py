@@ -91,7 +91,11 @@ rect(0, LY, 18, 12, 3, GREEN); label(26, LY + 10, "calls a model", "start")
 rect(0, LY + 22, 18, 12, 3, "#EBF0F0", "#C9D3D3", 1.5); label(26, LY + 32, "plain Java, no model", "start")
 rect(0, LY + 44, 18, 12, 3, "#FFFFFF", GREEN, 1.5, "3 2"); label(26, LY + 54, "human interrupt, resumed with a typed answer", "start")
 
+# Padding around the whole drawing: the content is drawn from (0, 0), then shifted
+PAD = 20
+SW, SH = W + 2 * PAD, H + 2 * PAD
 svg = [f'<?xml version="1.0" encoding="UTF-8"?>',
-       f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
-       f'  <rect width="{W}" height="{H}" fill="#FFFFFF"/>'] + ["  " + o for o in out] + ["</svg>", ""]
+       f'<svg xmlns="http://www.w3.org/2000/svg" width="{SW}" height="{SH}" viewBox="0 0 {SW} {SH}">',
+       f'  <rect width="{SW}" height="{SH}" fill="#FFFFFF"/>',
+       f'  <g transform="translate({PAD},{PAD})">'] + ["    " + o for o in out] + ["  </g>", "</svg>", ""]
 open(sys.argv[1], "w").write("\n".join(svg))

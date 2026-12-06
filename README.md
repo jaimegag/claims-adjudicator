@@ -104,8 +104,8 @@ Things worth noticing:
   knows its typed input. That fits a graph where values travel along edges, saves tokens,
   and is required with Claude's extended thinking: a thinking block is bound to the system
   prompt and tools of the agent that produced it, and the API rejects it inside another
-  agent's conversation (`Invalid signature in thinking block`). Parallel branches are
-  `FORKED` copies, never merged back.
+  agent's conversation (`Invalid signature in thinking block`, reported as
+  [spring-ai-agent#36](https://github.com/spring-projects-experimental/spring-ai-agent/issues/36)). Parallel branches are `FORKED` copies, never merged back.
 
 ## Running it
 
@@ -229,7 +229,8 @@ only accepts a thinking block in a conversation with the system prompt and tools
 agent that produced it. It didn't fail on claim 1, presumably because that intake answer
 had no thinking block. The fix is `ISOLATED` for every subagent (`ClaimsWorkflow.SUBAGENTS`), and
 the test `eachAgentOnlySeesItsOwnInput` guards it: it fails if you switch back to
-`DELEGATED`.
+`DELEGATED`. We reported the problem to the framework as
+[spring-ai-agent#36](https://github.com/spring-projects-experimental/spring-ai-agent/issues/36), with this project as the reproduction.
 
 **2. Agents only know what reaches them: their input and their own tools.**
 The policy start date (2026-11-20, five days before the BMW loss) is the strongest fraud
@@ -287,7 +288,8 @@ the offline tests are a good safety net.
 6. **Share a conversation without the thinking blocks** (observation 1). Write a custom
    `ExecutionContextPropagation` (`ExecutionContextPropagation.builder().messages(..)`)
    that hands over the orchestrator's messages without Claude's thinking blocks, use it for
-   one subagent, and check the run no longer fails the way `DELEGATED` did.
+   one subagent, and check the run no longer fails the way `DELEGATED` did. This is one of
+   the directions suggested in [spring-ai-agent#36](https://github.com/spring-projects-experimental/spring-ai-agent/issues/36).
 
 ## Next: framework features we haven't used yet
 
